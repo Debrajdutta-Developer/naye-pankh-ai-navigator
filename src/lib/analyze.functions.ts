@@ -100,7 +100,6 @@ export const analyzeCandidate = createServerFn({ method: "POST" })
         system: SYSTEM_PROMPT,
         prompt: userPrompt,
         schema: AnalysisSchema,
-        mode: "json",
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
