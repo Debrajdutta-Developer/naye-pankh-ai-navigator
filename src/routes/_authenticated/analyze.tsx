@@ -45,8 +45,10 @@ function AnalyzePage() {
     const file = e.target.files?.[0]; if (!file) return;
     if (file.type !== "application/pdf") { toast.error("Please upload a PDF"); return; }
     try {
-      const pdfjs: any = await import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs" as string);
-      pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs";
+      const pdfjs: any = await import("pdfjs-dist" as string);
+      // @ts-ignore
+      const workerUrl = (await import("pdfjs-dist/build/pdf.worker.mjs?url" as string)).default;
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
       const buf = await file.arrayBuffer();
       const doc = await pdfjs.getDocument({ data: buf }).promise;
       let text = "";
@@ -58,6 +60,7 @@ function AnalyzePage() {
       setResumeText(text.trim());
       toast.success(`Extracted ${doc.numPages} page(s)`);
     } catch (err) {
+      console.error(err);
       toast.error("Could not read PDF. Paste the text instead.");
     }
   }

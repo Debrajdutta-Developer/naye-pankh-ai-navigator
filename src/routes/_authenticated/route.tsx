@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Sparkles, LayoutDashboard, Plus, LogOut } from "lucide-react";
+import { Sparkles, LayoutDashboard, Plus, LogOut, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -31,6 +31,7 @@ function Shell() {
           </Link>
           <nav className="flex items-center gap-2">
             <Link to="/dashboard"><Button variant="ghost" size="sm"><LayoutDashboard className="mr-2 h-4 w-4"/>Dashboard</Button></Link>
+            <Link to="/admin"><Button variant="ghost" size="sm"><ShieldCheck className="mr-2 h-4 w-4"/>Admin</Button></Link>
             <Link to="/analyze"><Button size="sm" className="bg-[image:var(--gradient-primary)] text-primary-foreground hover:opacity-90"><Plus className="mr-2 h-4 w-4"/>New analysis</Button></Link>
             <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="mr-2 h-4 w-4"/>Sign out</Button>
           </nav>
