@@ -45,8 +45,9 @@ function AnalyzePage() {
     const file = e.target.files?.[0]; if (!file) return;
     if (file.type !== "application/pdf") { toast.error("Please upload a PDF"); return; }
     try {
-      const pdfjs: any = await import("pdfjs-dist/build/pdf.mjs");
-      const workerUrl = (await import("pdfjs-dist/build/pdf.worker.mjs?url")).default;
+      const pdfjs: any = await import("pdfjs-dist" as string);
+      // @ts-ignore
+      const workerUrl = (await import("pdfjs-dist/build/pdf.worker.mjs?url" as string)).default;
       pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
       const buf = await file.arrayBuffer();
       const doc = await pdfjs.getDocument({ data: buf }).promise;
