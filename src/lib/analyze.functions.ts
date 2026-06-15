@@ -1,14 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateText, Output } from "ai";
+import { generateObject } from "ai";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 
 export const AnalysisSchema = z.object({
   candidate_profile: z.object({
-    name: z.string(),
+    name: z.string().describe("Candidate full name, or 'Candidate' if unknown"),
     headline: z.string(),
-    experience_level: z.enum(["Beginner", "Intermediate", "Advanced"]),
+    experience_level: z.string().describe("Beginner | Intermediate | Advanced"),
     years_estimate: z.number(),
     skills: z.array(z.string()),
     projects: z.array(z.object({
@@ -24,13 +24,13 @@ export const AnalysisSchema = z.object({
     missing_skills: z.array(z.string()),
     learning_priorities: z.array(z.object({
       skill: z.string(),
-      priority: z.enum(["High", "Medium", "Low"]),
+      priority: z.string().describe("High | Medium | Low"),
       reason: z.string(),
     })),
   }),
   internship_matches: z.array(z.object({
     role: z.string(),
-    match_score: z.number().min(0).max(100),
+    match_score: z.number(),
     reason: z.string(),
     required_skills: z.array(z.string()),
   })),
@@ -53,7 +53,7 @@ export const AnalysisSchema = z.object({
     strengths: z.array(z.string()),
     risks: z.array(z.string()),
     recommended_roles: z.array(z.string()),
-    hire_recommendation: z.enum(["Strong Hire", "Hire", "Maybe", "Not Yet"]),
+    hire_recommendation: z.string().describe("Strong Hire | Hire | Maybe | Not Yet"),
   }),
 });
 
@@ -95,11 +95,12 @@ export const analyzeCandidate = createServerFn({ method: "POST" })
 
     let result;
     try {
-      result = await generateText({
+      result = await generateObject({
         model,
         system: SYSTEM_PROMPT,
         prompt: userPrompt,
-        output: Output.object({ schema: AnalysisSchema }),
+        schema: AnalysisSchema,
+        mode: "json",
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -108,7 +109,7 @@ export const analyzeCandidate = createServerFn({ method: "POST" })
       throw new Error(`Analysis failed: ${msg}`);
     }
 
-    const analysis = result.experimental_output as AnalysisResult;
+    const analysis = result.object as AnalysisResult;
 
     const title =
       data.title?.trim() ||
